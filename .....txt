@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlashMarket - Seu Marketplace Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .flash-sale-timer {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+        }
+        .cart-notification {
+            animation: bounce 0.5s;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Header/Navbar -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-bolt text-yellow-500 text-2xl"></i>
+                    <span class="text-xl font-bold text-gray-800">FlashMarket</span>
+                </div>
+                
+                <!-- Search Bar -->
+                <div class="hidden md:flex flex-1 mx-8">
+                    <div class="relative w-full max-w-xl">
+                        <input type="text" placeholder="Buscar produtos..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <button class="absolute right-0 top-0 h-full px-4 text-gray-600 hover:text-yellow-500">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Navigation Links -->
+                <div class="flex items-center space-x-6">
+                    <a href="#" class="hidden md:block text-gray-600 hover:text-yellow-500">
+                        <i class="fas fa-home mr-1"></i> Início
+                    </a>
+                    <a href="#" class="hidden md:block text-gray-600 hover:text-yellow-500">
+                        <i class="fas fa-store mr-1"></i> Lojas
+                    </a>
+                    <a href="#" class="hidden md:block text-gray-600 hover:text-yellow-500">
+                        <i class="fas fa-percent mr-1"></i> Ofertas
+                    </a>
+                    
+                    <!-- User Account -->
+                    <div class="relative group">
+                        <button class="text-gray-600 hover:text-yellow-500">
+                            <i class="fas fa-user-circle text-2xl"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 hidden group-hover:block z-50">
+                            <a href="#" class="block px-4 py-2 text-gray-800 hover:bg-yellow-50">Minha conta</a>
+                            <a href="#" class="block px-4 py-2 text-gray-800 hover:bg-yellow-50">Meus pedidos</a>
+                            <a href="#" class="block px-4 py-2 text-gray-800 hover:bg-yellow-50">Lista de desejos</a>
+                            <div class="border-t border-gray-200"></div>
+                            <a href="#" class="block px-4 py-2 text-gray-800 hover:bg-yellow-50">Sair</a>
+                        </div>
+                    </div>
+                    
+                    <!-- Cart -->
+                    <div class="relative">
+                        <button id="cartButton" class="text-gray-600 hover:text-yellow-500 relative">
+                            <i class="fas fa-shopping-cart text-2xl"></i>
+                            <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                        </button>
+                        <!-- Cart Dropdown -->
+                        <div id="cartDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-md shadow-lg py-2 z-50">
+                            <div class="px-4 py-2 border-b border-gray-200">
+                                <h3 class="font-medium text-gray-800">Seu Carrinho</h3>
+                            </div>
+                            <div id="cartItems" class="max-h-60 overflow-y-auto">
+                                <div class="text-center py-4 text-gray-500">
+                                    Seu carrinho está vazio
+                                </div>
+                            </div>
+                            <div class="px-4 py-2 border-t border-gray-200">
+                                <a href="#" class="block w-full bg-yellow-500 hover:bg-yellow-600 text-white text-center py-2 rounded-md font-medium">
+                                    Finalizar Compra
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobileMenuButton" class="md:hidden text-gray-600">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+                    
+            <!-- Mobile Search -->
+            <div id="mobileSearch" class="mt-3 md:hidden">
+                <div class="relative">
+                    <input type="text" placeholder="Buscar produtos..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                    <button class="absolute right-0 top-0 h-full px-4 text-gray-600 hover:text-yellow-500">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+                    
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden md:hidden mt-3 pt-3 border-t border-gray-200">
+                <a href="#" class="block py-2 text-gray-600 hover:text-yellow-500">
+                    <i class="fas fa-home mr-2"></i> Início
+                </a>
+                <a href="#" class="block py-2 text-gray-600 hover:text-yellow-500">
+                    <i class="fas fa-store mr-2"></i> Lojas
+                </a>
+                <a href="#" class="block py-2 text-gray-600 hover:text-yellow-500">
+                    <i class="fas fa-percent mr-2"></i> Ofertas
+                </a>
+                <a href="#" class="block py-2 text-gray-600 hover:text-yellow-500">
+                    <i class="fas fa-user-circle mr-2"></i> Minha conta
+                </a>
+                <!-- Admin Login (mobile only) -->
+                <a href="#" id="adminLoginMobile" class="block py-2 text-gray-600 hover:text-yellow-500">
+                    <i class="fas fa-lock mr-2"></i> Área do Admin
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Login Modal -->
+    <div id="adminModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Acesso Administrativo</h3>
+                <button id="closeAdminModal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="adminLoginForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2" for="adminEmail">E-mail</label>
+                    <input type="email" id="adminEmail" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500" value="neverworld835@gmail.com" readonly>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2" for="adminPassword">Senha</label>
+                    <input type="password" id="adminPassword" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500" placeholder="Digite sua senha">
+                </div>
+                <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white py-2 rounded-md font-medium">
+                    Entrar
+                </button>
+            </form>
+            <div id="adminLoginError" class="mt-4 text-red-500 hidden"></div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-r from-yellow-400 to-yellow-600 rounded-xl p-6 md:p-10 mb-8 text-white">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-6 md:mb-0">
+                    <h1 class="text-3xl md:text-4xl font-bold mb-4">Flash Sale Especial!</h1>
+                    <p class="text-lg mb-6">Descontos de até 70% em produtos selecionados. Oferta válida por tempo limitado!</p>
+                    <div class="flash-sale-timer bg-red-500 inline-block px-4 py-2 rounded-lg mb-4">
+                        <span id="countdown" class="font-bold">24:59:59</span>
+                    </div>
+                    <button class="bg-white text-yellow-600 hover:bg-gray-100 px-6 py-2 rounded-lg font-bold">
+                        Compre Agora <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <img src="https://via.placeholder.com/500x300" alt="Oferta Especial" class="rounded-lg shadow-lg">
+                </div>
+            </div>
+        </div>
+                
+        <!-- Categories -->
+        <div class="mb-10">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">Categorias</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                <a href="#" class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow text-center">
+                    <div class="bg-gray-100 p-3 rounded-full inline-block mb-2">
+                        <i class="fas fa-laptop text-blue-500 text-xl"></i>
+                    </div>
+                    <p class="font-medium">Eletrônicos</p>
+                </a>
+                <a href="#" class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow text-center">
+                    <div class="bg-gray-100 p-3 rounded-full inline-block mb-2">
+                        <i class="fas fa-tshirt text-pink-500 text-xl"></i>
+                    </div>
+                    <p class="font-medium">Moda</p>
+                </a>
+                <a href="#" class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow text-center">
+                    <div class="bg-gray-100 p-3 rounded-full inline-block mb-2">
+                        <i class="fas fa-home text-green-500 text-xl"></i>
+                    </div>
+                    <p class="font-medium">Casa</p>
+                </a>
+                <a href="#" class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow text-center">
+                    <div class="bg-gray-100 p-3 rounded-full inline-block mb-2">
+                        <i class="fas fa-gamepad text-purple-500 text-xl"></i>
+                    </div>
+                    <p class="font-medium">Games</p>
+                </a>
+                <a href="#" class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow text-center">
+                    <div class="bg-gray-100 p-3 rounded-full inline-block mb-2">
+                        <i class="fas fa-utensils text-orange-500 text-xl"></i>
+                    </div>
+                    <p class="font-medium">Alimentos</p>
+                </a>
+                <a href="#" class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow text-center">
+                    <div class="bg-gray-100 p-3 rounded-full inline-block mb-2">
+                        <i class="fas fa-dumbbell text-red-500 text-xl"></i>
+                    </div>
+                    <p class="font-medium">Esportes</p>
+                </a>
+            </div>
+        </div>
+                
+        <!-- Featured Products -->
+        <div class="mb-10">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Produtos em Destaque</h2>
+                <a href="#" class="text-yellow-600 hover:text-yellow-700 font-medium">Ver todos <i class="fas fa-chevron-right ml-1"></i></a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Product 1 -->
+                <div class="product-card bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md">
+                    <div class="relative">
+                        <img src="https://via.placeholder.com/300x200" alt="Produto" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+                            -30%
+                        </div>
+                        <button class="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow-md hover:bg-yellow-500 hover:text-white">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-gray-800 mb-1">Smartphone XYZ Pro</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="text-gray-500 text-xs ml-1">(128)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-lg font-bold text-gray-800">R$ 1.599</span>
+                            <span class="text-sm text-gray-500 line-through ml-2">R$ 2.299</span>
+                        </div>
+                        <button class="add-to-cart mt-3 w-full bg-yellow-500 hover:bg-yellow-600 text-white py-2 rounded-md font-medium">
+                            Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+                                
+                <!-- Product 2 -->
+                <div class="product-card bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md">
+                    <div class="relative">
+                        <img src="https://via.placeholder.com/300x200" alt="Produto" class="w-full h-48 object-cover">
+                        <button class="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow-md hover:bg-yellow-500 hover:text-white">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-gray-800 mb-1">Fone Bluetooth Premium</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-xs ml-1">(87)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-lg font-bold text-gray-800">R$ 299</span>
+                        </div>
+                        <button class="add-to-cart mt-3 w-full bg-yellow-500 hover:bg-yellow-600 text-white py-2 rounded-md font-medium">
+                            Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+                                
+                <!-- Product 3 -->
+                <div class="product-card bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md">
+                    <div class="relative">
+                        <img src="https://via.placeholder.com/300x200" alt="Produto" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+                            FLASH SALE
+                        </div>
+                        <button class="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow-md hover:bg-yellow-500 hover:text-white">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-gray-800 mb-1">Smart TV 4K 55"</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-xs ml-1">(256)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-lg font-bold text-gray-800">R$ 3.199</span>
+                            <span class="text-sm text-gray-500 line-through ml-2">R$ 3.999</span>
+                        </div>
+                        <button class="add-to-cart mt-3 w-full bg-yellow-500 hover:bg-yellow-600 text-white py-2 rounded-md font-medium">
+                            Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+                                
+                <!-- Product 4 -->
+                <div class="product-card bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md">
+                    <div class="relative">
+                        <img src="https://via.placeholder.com/300x200" alt="Produto" class="w-full h-48 object-cover">
+                        <button class="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow-md hover:bg-yellow-500 hover:text-white">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-gray-800 mb-1">Notebook Ultrafino</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-xs ml-1">(64)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-lg font-bold text-gray-800">R$ 4.299</span>
+                        </div>
+                        <button class="add-to-cart mt-3 w-full bg-yellow-500 hover:bg-yellow-600 text-white py-2 rounded-md font-medium">
+                            Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+                
+        <!-- Flash Sale Banner -->
+        <div class="bg-red-600 rounded-xl p-6 mb-10 text-white">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div class="mb-4 md:mb-0">
+                    <h2 class="text-2xl font-bold mb-2">FLASH SALE</h2>
+                    <p class="mb-4">Ofertas com desconto por tempo limitado!</p>
+                    <div class="flex items-center">
+                        <div class="bg-red-700 px-3 py-1 rounded mr-2 text-center">
+                            <span class="block text-xs">HORAS</span>
+                            <span id="flashHours" class="font-bold text-lg">24</span>
+                        </div>
+                        <div class="bg-red-700 px-3 py-1 rounded mr-2 text-center">
+                            <span class="block text-xs">MIN</span>
+                            <span id="flashMinutes" class="font-bold text-lg">59</span>
+                        </div>
+                        <div class="bg-red-700 px-3 py-1 rounded text-center">
+                            <span class="block text-xs">SEG</span>
+                            <span id="flashSeconds" class="font-bold text-lg">59</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="bg-white text-red-600 hover:bg-gray-100 px-6 py-2 rounded-lg font-bold">
+                    Ver Ofertas <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+                
+        <!-- New Arrivals -->
+        <div class="mb-10">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Novidades</h2>
+                <a href="#" class="text-yellow-600 hover:text-yellow-700 font-medium">Ver todos <i class="fas fa-chevron-right ml-1"></i></a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Product 5 -->
+                <div class="product-card bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md">
+                    <div class="relative">
+                        <img src="https://via.placeholder.com/300x200" alt="Produto" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 left-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">
+                            NOVO
+                        </div>
+                        <button class="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow-md hover:bg-yellow-500 hover:text-white">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-gray-800 mb-1">Câmera DSLR Profissional</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-xs ml-1">(42)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-lg font-bold text-gray-800">R$ 2.799</span>
+                        </div>
+                        <button class="add-to-cart mt-3 w-full bg-yellow-500 hover:bg-yellow-600 text-white py-2 rounded-md font-medium">
+                            Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+                                
+                <!-- Product 6 -->
+                <div class="product-card bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md">
+                    <div class="relative">
+                        <img src="https://via.placeholder.com/300x200" alt="Produto" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 left-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">
+                            NOVO
+                        </div>
+                        <button class="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow-md hover:bg-yellow-500 hover:text-white">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-gray-800 mb-1">Smartwatch Fitness</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-xs ml-1">(35)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-lg font-bold text-gray-800">R$ 599</span>
+                        </div>
+                        <button class="add-to-cart mt-3 w-full bg-yellow-500 hover:bg-yellow-600 text-white py-2 rounded-md font-medium">
+                            Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+                                
+                <!-- Product 7 -->
+                <div class="product-card bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md">
+                    <div class="relative">
+                        <img src="https://via.placeholder.com/300x200" alt="Produto" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 left-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">
+                            NOVO
+                        </div>
+                        <button class="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow-md hover:bg-yellow-500 hover:text-white">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-gray-800 mb-1">Console de Jogos</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-xs ml-1">(198)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-lg font-bold text-gray-800">R$ 2.499</span>
+                        </div>
+                        <button class="add-to-cart mt-3 w-full bg-yellow-500 hover:bg-yellow-600 text-white py-2 rounded-md font-medium">
+                            Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+                                
+                <!-- Product 8 -->
+                <div class="product-card bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md">
+                    <div class="relative">
+                        <img src="https://via.placeholder.com/300x200" alt="Produto" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 left-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">
+                            NOVO
+                        </div>
+                        <button class="absolute bottom-2 right-2 bg-white p-2 rounded-full shadow-md hover:bg-yellow-500 hover:text-white">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-gray-800 mb-1">Drone 4K com Câmera</h3>
+                        <div class="flex items-center mb-2">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-gray-500 text-xs ml-1">(27)</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-lg font-bold text-gray-800">R$ 1.899</span>
+                        </div>
+                        <button class="add-to-cart mt-3 w-full bg-yellow-500 hover:bg-yellow-600 text-white py-2 rounded-md font-medium">
+                            Adicionar ao Carrinho
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+                
+        <!-- Coupon Section -->
+        <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-6 mb-10">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div class="mb-4 md:mb-0">
+                    <h2 class="text-xl font-bold text-gray-800 mb-2">Cupom de Desconto</h2>
+                    <p class="text-gray-600">Use o cupom <span class="font-bold text-yellow-600">PRIMEIRA10</span> e ganhe 10% OFF na primeira compra!</p>
+                </div>
+                <button class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-2 rounded-lg font-bold">
+                    Copiar Cupom
+                </button>
+            </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-10">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Formas de Pagamento</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="font-medium text-gray-800 mb-2">PIX</h3>
+                    <div class="bg-gray-100 p-4 rounded-lg">
+                        <div class="flex items-center mb-3">
+                            <i class="fas fa-qrcode text-yellow-500 text-xl mr-3"></i>
+                            <div>
+                                <p class="font-medium">Chave PIX:</p>
+                                <p class="text-gray-600">532.712.648-05</p>
+                            </div>
+                        </div>
+                        <button class="w-full bg-green-500 hover:bg-green-600 text-white py-2 rounded-md font-medium flex items-center justify-center">
+                            <i class="fas fa-copy mr-2"></i> Copiar Chave
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-medium text-gray-800 mb-2">Outras Formas</h3>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-gray-100 p-3 rounded-lg flex items-center justify-center">
+                            <i class="fab fa-cc-visa text-blue-500 text-2xl"></i>
+                        </div>
+                        <div class="bg-gray-100 p-3 rounded-lg flex items-center justify-center">
+                            <i class="fab fa-cc-mastercard text-red-500 text-2xl"></i>
+                        </div>
+                        <div class="bg-gray-100 p-3 rounded-lg flex items-center justify-center">
+                            <i class="fab fa-cc-amex text-blue-400 text-2xl"></i>
+                        </div>
+                        <div class="bg-gray-100 p-3 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-barcode text-gray-700 text-2xl"></i>
+                        </div>
+                        <div class="bg-gray-100 p-3 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-money-bill-wave text-green-500 text-2xl"></i>
+                        </div>
+                        <div class="bg-gray-100 p-3 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-hand-holding-usd text-yellow-500 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+                
+        <!-- Testimonials -->
+        <div class="mb-10">
+            <h2 class="text-2xl font-bold mb-6 text-center text-gray-800">O que nossos clientes dizem</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <div class="flex items-center mb-4">
+                        <div class="flex text-yellow-400 mr-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-gray-500 text-sm">2 dias atrás</span>
+                    </div>
+                    <p class="text-gray-600 mb-4">"Comprei um smartphone e chegou antes do prazo! O produto é excelente e o atendimento foi impecável."</p>
+                    <div class="flex items-center">
+                        <div class="bg-gray-300 rounded-full w-10 h-10 flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-gray-500"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-medium">Carlos Silva</h4>
+                            <p class="text-gray-500 text-sm">São Paulo</p>
+                        </div>
+                    </div>
+                </div>
+                                
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <div class="flex items-center mb-4">
+                        <div class="flex text-yellow-400 mr-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="far fa-star"></i>
+                        </div>
+                        <span class="text-gray-500 text-sm">1 semana atrás</span>
+                    </div>
+                    <p class="text-gray-600 mb-4">"Adorei as promoções relâmpago! Consegui um notebook com 30% de desconto. Recomendo!"</p>
+                    <div class="flex items-center">
+                        <div class="bg-gray-300 rounded-full w-10 h-10 flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-gray-500"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-medium">Ana Oliveira</h4>
+                            <p class="text-gray-500 text-sm">Rio de Janeiro</p>
+                        </div>
+                    </div>
+                </div>
+                                
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <div class="flex items-center mb-4">
+                        <div class="flex text-yellow-400 mr-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <span class="text-gray-500 text-sm">3 dias atrás</span>
+                    </div>
+                    <p class="text-gray-600 mb-4">"Ótima variedade de produtos e preços competitivos. Já fiz várias compras e sempre fico satisfeito."</p>
+                    <div class="flex items-center">
+                        <div class="bg-gray-300 rounded-full w-10 h-10 flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-gray-500"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-medium">Roberto Santos</h4>
+                            <p class="text-gray-500 text-sm">Belo Horizonte</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+                
+        <!-- Newsletter -->
+        <div class="bg-gray-800 rounded-xl p-8 text-white">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div class="mb-6 md:mb-0 md:w-1/2">
+                    <h2 class="text-2xl font-bold mb-2">Receba nossas ofertas</h2>
+                    <p>Cadastre-se e receba as melhores promoções diretamente no seu e-mail.</p>
+                </div>
+                <div class="md:w-1/2">
+                    <div class="flex">
+                        <input type="email" placeholder="Seu e-mail" class="flex-1 px-4 py-3 rounded-l-lg text-gray-800 focus:outline-none">
+                        <button class="bg-yellow-500 hover:bg-yellow-600 px-6 py-3 rounded-r-lg font-bold">
+                            Cadastrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white pt-12 pb-6">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-bolt text-yellow-500 text-2xl"></i>
+                        <span class="text-xl font-bold">FlashMarket</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">O marketplace mais rápido do Brasil, com as melhores ofertas e promoções relâmpago.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+                                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Institucional</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Sobre Nós</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Trabalhe Conosco</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Política de Privacidade</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Termos de Uso</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Regulamento</a></li>
+                    </ul>
+                </div>
+                                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Ajuda</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Central de Ajuda</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Como Comprar</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Frete e Entrega</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Devolução e Reembolso</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Contato</a></li>
+                    </ul>
+                </div>
+                                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Atendimento</h3>
+                    <div class="flex items-start mb-3">
+                        <i class="fas fa-headset text-yellow-500 mt-1 mr-3"></i>
+                        <div>
+                            <p class="font-medium">Central de Relacionamento</p>
+                            <p class="text-gray-400">(11) {"ok":false,"message":"terminated"}
+</body>
+</html>
